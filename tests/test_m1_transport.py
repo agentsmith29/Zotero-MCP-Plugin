@@ -12,6 +12,7 @@ ALL_TOOLS = {
     "remove_from_collections", "move_items", "create_collection", "rename_collection",
     "move_collection", "apply_library_tree", "merge_items", "trash_items",
     "delete_collection", "set_bbt_settings", "export_files", "sync_library_folder",
+    "list_export_formats", "export_library",
 }
 
 
@@ -244,7 +245,7 @@ class SettingsPane(unittest.TestCase):
         header = f'--header "Authorization: Bearer {r["token"]}"'
         self.assertEqual(r["local"], f"claude mcp add -s local --transport http zotero {url} {header}")
         self.assertEqual(r["user"], f"claude mcp add -s user --transport http zotero {url} {header}")
-        self.assertEqual((r["boxes"], r["checked"]), (26, 24))
+        self.assertEqual((r["boxes"], r["checked"]), (28, 26))
         self.assertEqual((r["toggled"], r["restored"]), (False, True))
 
 

@@ -141,7 +141,7 @@ ZoteroMCP.Server = (function () {
 				};
 
 			case "tools/list": {
-				const result = { tools: ZoteroMCP.Tools.list() };
+				const result = { tools: await ZoteroMCP.Tools.list() };
 				if (era === "modern") {
 					// Short TTL: the user can switch tools off at any time in the settings
 					result.ttlMs = TOOLS_TTL_MS;

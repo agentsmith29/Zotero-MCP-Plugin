@@ -9,6 +9,7 @@
 #   BBT_XPI      path to a Better BibTeX .xpi to install                [optional]
 #   PLUGIN_XPI   install this built XPI instead of loading the source   [optional]
 #   INSECURE_UPDATES=1  allow http update URLs (update-flow test only)
+#   EXTRA_USER_JS  file with more user_pref() lines for the test profile [optional]
 #   TEST_PORT    HTTP port (default 23129)
 #   TEST_TOKEN   MCP token (default: test-token-0123456789abcdef)
 set -euo pipefail
@@ -74,6 +75,9 @@ user_pref("extensions.zotero.zoteromcp.token", "$TEST_TOKEN");
 user_pref("extensions.zotero.zoteromcp.notices.bbtMissing", false);
 user_pref("extensions.zotero.zoteromcp.notices.bbtSettings", false);
 PREFS
+	if [[ -n "${EXTRA_USER_JS:-}" ]]; then
+		cat "$EXTRA_USER_JS" >> "$PROFILE/user.js"
+	fi
 	if [[ -n "${INSECURE_UPDATES:-}" ]]; then
 		# Lets the update-flow test use a plain-http stand-in for GitHub releases
 		echo 'user_pref("extensions.checkUpdateSecurity", false);' >> "$PROFILE/user.js"

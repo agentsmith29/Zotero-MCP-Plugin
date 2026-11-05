@@ -14,6 +14,7 @@ const MODULES = [
 	"destructive.js",
 	"libraryTree.js",
 	"fileExport.js",
+	"exporter.js",
 	"tools.js",
 	"mcpServer.js",
 	"ui.js",

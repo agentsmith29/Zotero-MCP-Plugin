@@ -2,7 +2,7 @@
 
 A Zotero 10 plugin that runs an MCP server inside Zotero, so an agent such as Claude Code can maintain your personal library, and that exports or mirrors your attachment files into a folder tree that follows your collections.
 
-- **Agent tools (26):** search and cite, edit metadata and citation keys, manage collections, restructure the whole library in one confirmed step, add items by DOI/ISBN/PMID/arXiv (Zotero's magic wand), Find Available PDF, find and merge duplicates, trash items, Better BibTeX bibliographies and settings, file export.
+- **Agent tools (28):** search and cite, edit metadata and citation keys, manage collections, restructure the whole library in one confirmed step, add items by DOI/ISBN/PMID/arXiv (Zotero's magic wand), Find Available PDF, find and merge duplicates, trash items, Better BibTeX bibliographies and settings, export in any Zotero format (like Export Library…), file export.
 - **For you:** right-click My Library or a collection → **Export Files…**, and an optional automatic mirror of the whole library to one folder.
 
 Scope: My Library only (no group libraries). Better BibTeX is required for bibliographies and citation keys; everything else works without it.
@@ -46,8 +46,8 @@ Claude Code then lists the tools in its next session. Claude Desktop cannot reac
 
 | Group | Tools |
 | --- | --- |
-| Read | `search_items`, `get_item`, `list_collections`, `get_library_tree`, `get_citekeys`, `export_bibliography`, `get_bbt_settings`, `find_duplicates` |
-| Write | `create_item`, `add_by_identifier`, `update_item`, `set_citekey`, `find_pdf`, `add_to_collections`, `remove_from_collections`, `move_items`, `create_collection`, `rename_collection`, `move_collection` |
+| Read | `search_items`, `get_item`, `list_collections`, `get_library_tree`, `get_citekeys`, `export_bibliography`, `list_export_formats`, `get_bbt_settings`, `find_duplicates` |
+| Write | `export_library`, `create_item`, `add_by_identifier`, `update_item`, `set_citekey`, `find_pdf`, `add_to_collections`, `remove_from_collections`, `move_items`, `create_collection`, `rename_collection`, `move_collection` |
 | Two-phase | `apply_library_tree`, `merge_items`, `trash_items`, `delete_collection`, `set_bbt_settings`, `export_files`, `sync_library_folder` |
 
 Every tool can be switched off in the settings; `set_bbt_settings` and `sync_library_folder` start switched off. A switched-off tool disappears from the agent's tool list (within a minute for current clients, otherwise at the next session) and is refused if called anyway.
@@ -60,6 +60,17 @@ Every tool can be switched off in the settings; `set_bbt_settings` and `sync_lib
 - **Separate verbs:** removing from a collection never deletes; only `trash_items`, `delete_collection` and `merge_items` move things to Zotero's trash. Nothing empties the trash.
 - **Stable citation keys:** edits never touch `citationKey`; `regenerate_citekey` and `set_citekey` report old and new key with a warning about `\cite{}` references. The plugin checks that Better BibTeX's `resetKeyOnChange` is off and offers to fix it, never silently.
 - **Audit log:** every executed write is appended to `zotero-mcp-audit.log` in the Zotero data directory.
+
+### Exporting in any format
+
+`export_library` does what right-click → **Export Library…** (or **Export Collection…**) does, without the two windows. The agent chooses the format and its options instead of the export window, and a folder instead of the file picker. Every format of the export window is available, Zotero's own and Better BibTeX's (Better BibTeX, Better BibLaTeX, BibTeX, RIS, Zotero RDF, CSL JSON, …). `list_export_formats` lists them with their options and defaults; the same list is also embedded in the tool definition.
+
+- Scope: My Library (default), one `collection` (with its subcollections) or specific `items`.
+- Output: `<target_folder>/<file_name>.<ext>`, named like Zotero suggests by default; with `exportFileData` a folder `<file_name>/` holding the file and `files/`, as in Zotero.
+- Options not given keep the format's defaults; `keepUpdated` registers a regular Better BibTeX auto-export for the file.
+- An existing file is replaced only with `overwrite: true`.
+
+The output is Zotero's own: exports compared against the same exports made through Zotero's dialog were identical. Note that Zotero's own BibTeX translator reads dates according to Zotero's interface language.
 
 ### Restructuring with the library tree
 

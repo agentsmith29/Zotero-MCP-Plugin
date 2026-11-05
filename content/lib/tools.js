@@ -154,6 +154,15 @@ ZoteroMCP.Tools = (function () {
 			handler: exportBibliography
 		},
 		{
+			name: "list_export_formats",
+			group: "read",
+			title: "List export formats",
+			description: "All export formats of Zotero's export window (Zotero's own and Better BibTeX's), each with its id, file extension and the options the window would offer (name, label, type, default). Use with export_library.",
+			inputSchema: { type: "object", properties: {}, additionalProperties: false },
+			annotations: { readOnlyHint: true },
+			handler: args => ZoteroMCP.Exporter.listTool(args)
+		},
+		{
 			name: "get_bbt_settings",
 			group: "read",
 			title: "Get Better BibTeX settings",
@@ -173,6 +182,37 @@ ZoteroMCP.Tools = (function () {
 		},
 
 		// ------------------------------------------------------------ write
+		{
+			name: "export_library",
+			group: "write",
+			title: "Export library",
+			description: "Zotero's Export Library / Export Collection without the dialogs: choose the format and its options here instead of the export window, and a folder instead of the file picker. Writes <target_folder>/<file_name>.<ext> (with exportFileData: a folder <file_name>/ holding the file and files/) and returns its path. Works for every format, e.g. Better BibTeX, Better BibLaTeX, BibTeX, RIS, Zotero RDF, CSL JSON. An existing file is only replaced with overwrite: true.",
+			inputSchema: {
+				type: "object",
+				properties: {
+					format: str("Format label or translator ID, e.g. \"Better BibTeX\", \"BibTeX\", \"Zotero RDF\" (see list_export_formats)"),
+					options: { type: "object", description: "Options to change from the format's defaults, e.g. {\"useJournalAbbreviation\": true, \"exportNotes\": false}" },
+					target_folder: str("Absolute path of the folder to write into (created if missing)"),
+					file_name: str("File name without extension (default: library or collection name, as Zotero suggests)"),
+					collection: str(collectionRef + "; export only this collection (with its subcollections) instead of the library"),
+					items: strArray("Export only these items instead of the library"),
+					overwrite: bool("Replace an existing file (default false)")
+				},
+				required: ["format", "target_folder"]
+			},
+			// The format list is read from Zotero when the tool list is requested
+			dynamicSchema: async (schema) => {
+				const formats = await ZoteroMCP.Exporter.summary();
+				if (formats) {
+					schema.properties.format = Object.assign({}, schema.properties.format, {
+						description: `${schema.properties.format.description}. Formats with their options and defaults: ${formats}`
+					});
+				}
+				return schema;
+			},
+			annotations: { destructiveHint: false },
+			handler: args => ZoteroMCP.Exporter.exportTool(args)
+		},
 		{
 			name: "create_item",
 			group: "write",
@@ -547,17 +587,17 @@ ZoteroMCP.Tools = (function () {
 			ZoteroMCP.Prefs.set(`tools.${name}`, !!enabled);
 		},
 
-		list() {
-			return TOOLS.filter(tool => isEnabled(tool.name)).map((tool) => {
+		async list() {
+			const tools = [];
+			for (const tool of TOOLS.filter(t => isEnabled(t.name))) {
 				const annotations = Object.assign({ title: tool.title, readOnlyHint: false, openWorldHint: false }, tool.annotations);
-				return {
-					name: tool.name,
-					title: tool.title,
-					description: tool.description,
-					inputSchema: tool.inputSchema,
-					annotations
-				};
-			});
+				let inputSchema = tool.inputSchema;
+				if (tool.dynamicSchema) {
+					inputSchema = await tool.dynamicSchema(JSON.parse(JSON.stringify(tool.inputSchema)));
+				}
+				tools.push({ name: tool.name, title: tool.title, description: tool.description, inputSchema, annotations });
+			}
+			return tools;
 		},
 
 		async call(name, args) {

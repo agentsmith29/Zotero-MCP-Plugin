@@ -17,6 +17,8 @@ pref("extensions.zotero.zoteromcp.tools.get_library_tree", true);
 pref("extensions.zotero.zoteromcp.tools.get_citekeys", true);
 pref("extensions.zotero.zoteromcp.tools.export_bibliography", true);
 pref("extensions.zotero.zoteromcp.tools.get_bbt_settings", true);
+pref("extensions.zotero.zoteromcp.tools.list_export_formats", true);
+pref("extensions.zotero.zoteromcp.tools.export_library", true);
 pref("extensions.zotero.zoteromcp.tools.find_duplicates", true);
 pref("extensions.zotero.zoteromcp.tools.create_item", true);
 pref("extensions.zotero.zoteromcp.tools.add_by_identifier", true);

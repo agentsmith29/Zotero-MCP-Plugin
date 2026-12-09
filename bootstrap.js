@@ -17,6 +17,7 @@ const MODULES = [
 	"exporter.js",
 	"tools.js",
 	"mcpServer.js",
+	"network.js",
 	"ui.js",
 	"main.js"
 ];

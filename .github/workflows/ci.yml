@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 env:
-  ZOTERO_VERSION: "10.0.7"
+  ZOTERO_VERSION: "10.0.9"
   BBT_VERSION: "9.0.77"
 
 jobs:

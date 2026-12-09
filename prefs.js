@@ -1,4 +1,9 @@
 pref("extensions.zotero.zoteromcp.token", "");
+pref("extensions.zotero.zoteromcp.network.mode", "local");
+pref("extensions.zotero.zoteromcp.network.port", 23120);
+pref("extensions.zotero.zoteromcp.network.allowOwnNetworks", true);
+pref("extensions.zotero.zoteromcp.network.allowPrivate", false);
+pref("extensions.zotero.zoteromcp.network.allow", "");
 pref("extensions.zotero.zoteromcp.tree.nodeLimit", 5000);
 pref("extensions.zotero.zoteromcp.dates.normalize", true);
 pref("extensions.zotero.zoteromcp.sync.path", "");

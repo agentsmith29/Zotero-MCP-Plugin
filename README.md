@@ -36,6 +36,21 @@ There is deliberately no `-s project` variant: that scope writes a `.mcp.json` m
 
 Claude Code then lists the tools in its next session. Claude Desktop cannot reach servers on your computer directly; it will need a small local bridge (planned, not part of this version).
 
+### Access from other computers
+
+Settings → Zotero MCP → **Access** switches between:
+
+- **Local only** (default): only agents on this computer, through `http://127.0.0.1:23119/zotero-mcp/mcp`.
+- **Network-wide**: additionally a second endpoint on all network interfaces (default port `23120`, e.g. `http://192.168.1.122:23120/zotero-mcp/mcp`). Agents on this computer keep using the local endpoint unchanged; the network endpoint accepts this computer as well.
+
+The network endpoint has a firewall that decides on the connecting address before anything is read; refused connections are closed without an answer and listed in the settings:
+
+- **This computer's own networks** (default on): the subnets of its network interfaces, detected from the system (`ifconfig`, `ip`, `ipconfig`). VPN/tunnel interfaces are shown but not included.
+- **Any private network** (default off): 10.x, 172.16–31.x, 192.168.x, 169.254.x.
+- **Also allow**: your own IPv4 addresses or subnets (CIDR), one per line.
+
+The token is required as on the local endpoint, web pages (requests with an `Origin`) are refused, an address sending a wrong token 10 times in 10 minutes is blocked for 15 minutes, and requests over 20 MB are rejected. The connection is plain HTTP: the token crosses the network unencrypted, so enable this only on networks you trust. macOS may ask once whether Zotero may accept incoming connections. File and folder paths that agents use (exports, sync) are paths on the Zotero computer. The settings show the network URLs and a ready-made Claude Code command for other computers.
+
 ### Transport details
 
 - Endpoint `http://127.0.0.1:23119/zotero-mcp/mcp` on Zotero's own server, plain JSON responses (no SSE); health check `GET /zotero-mcp/ping`.

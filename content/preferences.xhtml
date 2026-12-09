@@ -5,10 +5,10 @@
 	<groupbox>
 		<label><html:h2>MCP server</html:h2></label>
 		<html:p class="zmcp-description">
-			Agents connect to Zotero over MCP (Streamable HTTP) on this computer only. Every request needs the token.
+			Agents connect to Zotero over MCP (Streamable HTTP). Every request needs the token.
 		</html:p>
 
-		<html:label class="zmcp-field-label" for="zmcp-endpoint">Endpoint</html:label>
+		<html:label class="zmcp-field-label" for="zmcp-endpoint">Endpoint on this computer</html:label>
 		<html:input id="zmcp-endpoint" type="text" readonly="true" class="zmcp-wide"/>
 
 		<html:label class="zmcp-field-label" for="zmcp-token">Token</html:label>
@@ -35,6 +35,60 @@
 			Run it once from any folder. Use one of the two, not both: with both, the project entry wins in that folder.
 			Claude Desktop cannot reach local servers directly and needs a local stdio bridge (planned).
 		</html:p>
+	</groupbox>
+
+	<groupbox>
+		<label><html:h2>Access</html:h2></label>
+		<radiogroup id="zmcp-network-mode" preference="extensions.zotero.zoteromcp.network.mode">
+			<radio value="local" label="Local only: agents on this computer"/>
+			<radio value="network" label="Network-wide: also agents on other computers in the allowed networks"/>
+		</radiogroup>
+		<html:p class="zmcp-hint">
+			Agents on this computer keep using the endpoint above in both modes. Network-wide adds a second endpoint on all
+			network interfaces, protected by the firewall below and the same token.
+		</html:p>
+
+		<vbox id="zmcp-network-settings">
+			<hbox align="center" class="zmcp-row">
+				<html:label for="zmcp-network-port">Network port</html:label>
+				<html:input id="zmcp-network-port" type="number" min="1024" max="65535" class="zmcp-number"/>
+			</hbox>
+
+			<html:label class="zmcp-field-label">Firewall: who may connect</html:label>
+			<checkbox id="zmcp-network-own" native="true"
+			          label="This computer's own networks"
+			          preference="extensions.zotero.zoteromcp.network.allowOwnNetworks"/>
+			<html:p id="zmcp-network-own-list" class="zmcp-hint zmcp-mono"/>
+			<checkbox id="zmcp-network-private" native="true"
+			          label="Any private network (10.x.x.x, 172.16–31.x.x, 192.168.x.x, 169.254.x.x)"
+			          preference="extensions.zotero.zoteromcp.network.allowPrivate"/>
+			<html:label class="zmcp-field-label" for="zmcp-network-allow">Also allow these addresses or subnets (IPv4 or CIDR, one per line)</html:label>
+			<html:textarea id="zmcp-network-allow" rows="3" class="zmcp-wide zmcp-mono"
+			               placeholder="192.168.1.0/24&#10;10.8.0.15"
+			               preference="extensions.zotero.zoteromcp.network.allow"/>
+			<html:p id="zmcp-network-invalid" class="zmcp-warning" hidden="true"/>
+			<html:p class="zmcp-hint">
+				All other connections are closed before anything is read. An address that sends a wrong token 10 times within
+				10 minutes is blocked for 15 minutes. This computer is always allowed. Traffic on the network is not encrypted:
+				the token crosses the network as plain text, so only enable this on networks you trust. macOS may ask once
+				whether Zotero may accept incoming connections.
+			</html:p>
+
+			<html:p id="zmcp-network-status" class="zmcp-description"/>
+			<html:label class="zmcp-field-label" for="zmcp-network-command">Claude Code on another computer, all projects</html:label>
+			<hbox align="start" class="zmcp-row">
+				<html:textarea id="zmcp-network-command" readonly="true" rows="3" class="zmcp-wide zmcp-mono"/>
+				<button id="zmcp-network-command-copy" label="Copy"/>
+			</hbox>
+			<html:p class="zmcp-hint">File and folder paths agents use (exports, sync) are paths on this computer.</html:p>
+
+			<html:label class="zmcp-field-label">Refused connections</html:label>
+			<html:div id="zmcp-network-refused" class="zmcp-mono zmcp-hint"/>
+			<hbox align="center" class="zmcp-row">
+				<button id="zmcp-network-refresh" label="Refresh"/>
+				<button id="zmcp-network-clear" label="Clear Blocks and List"/>
+			</hbox>
+		</vbox>
 	</groupbox>
 
 	<groupbox>

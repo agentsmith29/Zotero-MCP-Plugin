@@ -13,6 +13,12 @@ ZoteroMCP.Main = (function () {
 		Zotero.ZoteroMCP = ZoteroMCP;
 
 		ZoteroMCP.Server.register();
+		try {
+			ZoteroMCP.Network.init();
+		}
+		catch (e) {
+			ZoteroMCP.logError(e);
+		}
 
 		try {
 			prefPaneID = await Zotero.PreferencePanes.register({
@@ -70,6 +76,7 @@ ZoteroMCP.Main = (function () {
 			}
 			prefPaneID = null;
 		}
+		ZoteroMCP.Network.shutdown();
 		ZoteroMCP.Server.unregister();
 		delete Zotero.ZoteroMCP;
 	}

@@ -33,6 +33,38 @@
 		$("zmcp-command-user").value = mcp().Server.claudeCodeCommand("user");
 	}
 
+	async function refreshNetwork() {
+		const net = await mcp().Network.status();
+		$("zmcp-network-settings").setAttribute("disabled", net.mode === "network" ? "false" : "true");
+		const invalid = net.invalid_entries;
+		$("zmcp-network-invalid").hidden = !invalid.length;
+		$("zmcp-network-invalid").textContent = invalid.length ? `Not understood, ignored: ${invalid.join(", ")}` : "";
+		let text;
+		if (net.mode !== "network") {
+			text = "Local only: no network endpoint is running.";
+		}
+		else if (net.error) {
+			text = `Network endpoint not running: ${net.error}`;
+		}
+		else if (net.listening) {
+			text = `Listening on port ${net.port}. Other computers connect to: ${net.urls.join("  or  ") || `http://<this computer's address>:${net.port}${mcp().Server.MCP_PATH}`}`;
+		}
+		else {
+			text = "Network endpoint not running.";
+		}
+		$("zmcp-network-status").textContent = text;
+		$("zmcp-network-own-list").textContent = net.this_computer.length
+			? net.this_computer.map(n => `${n.network} (${n.interface}, this computer: ${n.address})${n.tunnel ? "  VPN/tunnel: not included, add it below if wanted" : ""}`).join("\n")
+			: "No network detected.";
+		$("zmcp-network-own-list").style.whiteSpace = "pre-line";
+		const url = net.urls[0] || `http://<this computer's address>:${net.port}${mcp().Server.MCP_PATH}`;
+		$("zmcp-network-command").value = mcp().Server.claudeCodeCommand("user", url);
+		const lines = net.blocked.map(b => `${b.ip}  blocked until ${new Date(b.until).toLocaleTimeString()}`)
+			.concat(net.refused.map(r => `${r.ip}  ${r.reason}  ×${r.count}  (last ${new Date(r.last).toLocaleString()})`));
+		$("zmcp-network-refused").textContent = lines.length ? lines.join("\n") : "None so far.";
+		$("zmcp-network-refused").style.whiteSpace = "pre-line";
+	}
+
 	function buildTools() {
 		const container = $("zmcp-tools");
 		container.textContent = "";
@@ -114,6 +146,28 @@
 	function init() {
 		refreshServer();
 		buildTools();
+
+		const port = $("zmcp-network-port");
+		port.value = String(mcp().Prefs.get("network.port", 23120));
+		port.addEventListener("change", () => {
+			const value = parseInt(port.value);
+			if (value >= 1024 && value <= 65535 && value !== Zotero.Prefs.get("httpServer.port")) {
+				mcp().Prefs.set("network.port", value);
+			}
+			port.value = String(mcp().Prefs.get("network.port", 23120));
+			setTimeout(() => refreshNetwork().catch(e => Zotero.logError(e)), 300);
+		});
+		for (const id of ["zmcp-network-mode", "zmcp-network-own", "zmcp-network-private", "zmcp-network-allow"]) {
+			$(id).addEventListener("synctopreference", () => setTimeout(() => refreshNetwork().catch(e => Zotero.logError(e)), 300));
+		}
+		$("zmcp-network-mode").addEventListener("command", () => setTimeout(() => refreshNetwork().catch(e => Zotero.logError(e)), 300));
+		on("zmcp-network-command-copy", () => copy($("zmcp-network-command").value));
+		on("zmcp-network-refresh", () => refreshNetwork().catch(e => Zotero.logError(e)));
+		on("zmcp-network-clear", () => {
+			mcp().Network.clearBlocks();
+			refreshNetwork().catch(e => Zotero.logError(e));
+		});
+		refreshNetwork().catch(e => Zotero.logError(e));
 
 		const limit = $("zmcp-node-limit");
 		limit.value = String(mcp().Prefs.get("tree.nodeLimit", 5000));

@@ -61,7 +61,8 @@ class ToolFailed(Exception):
 class LegacySession:
     """Initialize-based session (protocol 2025-03-26 .. 2025-11-25)."""
 
-    def __init__(self, version="2025-06-18"):
+    def __init__(self, version="2025-06-18", url=None):
+        self.url = url or MCP_URL
         self.version = version
         self.session_id = None
         self.next_id = 1
@@ -88,7 +89,7 @@ class LegacySession:
         self.next_id += 1
         if params is not None:
             msg["params"] = params
-        res = http("POST", MCP_URL, msg, self.headers())
+        res = http("POST", self.url, msg, self.headers())
         if raw:
             return res
         payload = res.json()
@@ -97,7 +98,7 @@ class LegacySession:
         return payload["result"]
 
     def notify(self, method):
-        return http("POST", MCP_URL, {"jsonrpc": "2.0", "method": method}, self.headers())
+        return http("POST", self.url, {"jsonrpc": "2.0", "method": method}, self.headers())
 
     def tool(self, name, args=None, expect_error=False):
         result = self.request("tools/call", {"name": name, "arguments": args or {}})
@@ -122,7 +123,7 @@ class LegacySession:
         return preview["preview"], done["result"]
 
     def close(self):
-        return http("DELETE", MCP_URL, None, self.headers())
+        return http("DELETE", self.url, None, self.headers())
 
 
 def modern_request(method, params=None, msg_id=1, headers=None, version=MODERN):

@@ -65,3 +65,12 @@
 .zmcp-tool-desc {
 	color: var(--fill-secondary, GrayText);
 }
+
+.zmcp-warning {
+	margin: 4px 0;
+	color: var(--accent-red, #c00);
+}
+
+#zmcp-network-settings[disabled="true"] {
+	opacity: 0.55;
+}

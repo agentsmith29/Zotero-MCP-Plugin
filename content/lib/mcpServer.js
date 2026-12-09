@@ -51,7 +51,8 @@ ZoteroMCP.Server = (function () {
 			"Use search_items or get_library_tree to find keys. Tools that change data irreversibly or in bulk work in two phases:",
 			"the first call returns a preview and a confirmation_id; show the preview to the user and call again with the same",
 			"arguments plus confirmation_id only after they agree. Citation keys come from Better BibTeX and stay stable unless",
-			"you explicitly regenerate or set them."
+			"you explicitly regenerate or set them. File and folder paths in tool arguments and results are paths on the",
+			"computer running Zotero."
 		].join(" ");
 	}
 
@@ -381,6 +382,10 @@ ZoteroMCP.Server = (function () {
 		MCP_PATH,
 		PING_PATH,
 		ALL_VERSIONS,
+		// Shared with the network listener (network.js)
+		handleMCP,
+		handlePing,
+		statusText: code => Zotero.Server.responseCodes[code] || EXTRA_STATUS[code] || "Status",
 
 		get url() {
 			let port;
@@ -410,11 +415,11 @@ ZoteroMCP.Server = (function () {
 		 * @param {String} [scope] - "local" (only the project folder it is run in) or "user" (all projects).
 		 *   No "project" scope: its .mcp.json is meant to be committed and would carry the token.
 		 */
-		claudeCodeCommand(scope = "local") {
+		claudeCodeCommand(scope = "local", url = this.url) {
 			if (!["local", "user"].includes(scope)) {
 				throw new Error(`Unsupported Claude Code scope: ${scope}`);
 			}
-			return `claude mcp add -s ${scope} --transport http zotero ${this.url} --header "Authorization: Bearer ${this.ensureToken()}"`;
+			return `claude mcp add -s ${scope} --transport http zotero ${url} --header "Authorization: Bearer ${this.ensureToken()}"`;
 		},
 
 		register() {

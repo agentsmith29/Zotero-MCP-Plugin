@@ -235,7 +235,11 @@ class SettingsPane(unittest.TestCase):
                 checked: boxes.filter(b => b.checked).length,
                 toggled,
                 restored: Zotero.Prefs.get("zoteromcp.tools.find_pdf"),
-                token: Zotero.Prefs.get("zoteromcp.token")
+                token: Zotero.Prefs.get("zoteromcp.token"),
+                mode: doc.getElementById("zmcp-network-mode").value,
+                netStatus: doc.getElementById("zmcp-network-status").textContent,
+                ownList: doc.getElementById("zmcp-network-own-list").textContent,
+                netCommand: doc.getElementById("zmcp-network-command").value
             };
             win.close();
             return out;
@@ -247,6 +251,10 @@ class SettingsPane(unittest.TestCase):
         self.assertEqual(r["user"], f"claude mcp add -s user --transport http zotero {url} {header}")
         self.assertEqual((r["boxes"], r["checked"]), (28, 26))
         self.assertEqual((r["toggled"], r["restored"]), (False, True))
+        self.assertEqual(r["mode"], "local")
+        self.assertIn("Local only", r["netStatus"])
+        self.assertTrue(r["ownList"])
+        self.assertIn("claude mcp add -s user --transport http zotero http://", r["netCommand"])
 
 
 if __name__ == "__main__":

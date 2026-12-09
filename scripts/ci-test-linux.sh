@@ -8,6 +8,7 @@
 #   CI_CACHE         download cache     (default ~/zmcp-ci-cache)
 #   CI_WORK          scratch directory  (default $RUNNER_TEMP/zmcp-ci or /tmp/zmcp-ci)
 #   NO_NETWORK=1     skip the tests that need online lookups
+#   CI_RESOLVE_ONLY=1  only print the Zotero version that would be used
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -31,10 +32,41 @@ download() {
 	fi
 }
 
+tarball_url() {
+	echo "https://download.zotero.org/client/release/$1/Zotero-$1_${PLATFORM}.tar.xz"
+}
+
+# Zotero sometimes ships a patch release for macOS only (10.0.4, 10.0.9): then use the
+# nearest earlier patch release that has a Linux build, and say so
+resolve_version() {
+	local version="$1" major_minor patch
+	major_minor="${version%.*}"
+	patch="${version##*.}"
+	while [[ "$patch" -ge 0 ]]; do
+		local candidate="${major_minor}.${patch}"
+		if [[ -s "$CACHE/Zotero-${candidate}_${PLATFORM}.tar.xz" ]] \
+				|| [[ "$(curl -sS -o /dev/null -w '%{http_code}' -r 0-0 "$(tarball_url "$candidate")")" =~ ^20[06]$ ]]; then
+			if [[ "$candidate" != "$version" ]]; then
+				echo "::warning::Zotero $version has no ${PLATFORM} build; testing with Zotero $candidate" >&2
+			fi
+			echo "$candidate"
+			return 0
+		fi
+		patch=$((patch - 1))
+	done
+	echo "No ${PLATFORM} build found for Zotero ${version} or earlier ${major_minor}.x releases" >&2
+	return 1
+}
+
 mkdir -p "$CACHE" "$WORK"
-TARBALL="$CACHE/Zotero-${ZOTERO_VERSION}_${PLATFORM}.tar.xz"
+RESOLVED="$(resolve_version "$ZOTERO_VERSION")"
+if [[ -n "${CI_RESOLVE_ONLY:-}" ]]; then
+	echo "$RESOLVED"
+	exit 0
+fi
+TARBALL="$CACHE/Zotero-${RESOLVED}_${PLATFORM}.tar.xz"
 BBT_XPI="$CACHE/zotero-better-bibtex-${BBT_VERSION}.xpi"
-download "https://www.zotero.org/download/client/dl?channel=release&platform=${PLATFORM}&version=${ZOTERO_VERSION}" "$TARBALL"
+download "$(tarball_url "$RESOLVED")" "$TARBALL"
 download "https://github.com/retorquere/zotero-better-bibtex/releases/download/v${BBT_VERSION}/zotero-better-bibtex-${BBT_VERSION}.xpi" "$BBT_XPI"
 
 rm -rf "$WORK/zotero"

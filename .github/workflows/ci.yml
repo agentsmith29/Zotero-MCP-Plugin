@@ -14,7 +14,8 @@ permissions:
   contents: read
 
 env:
-  ZOTERO_VERSION: "10.0.9"
+  # Newest Zotero with a Linux build (10.0.9 shipped for macOS only)
+  ZOTERO_VERSION: "10.0.8"
   BBT_VERSION: "9.0.77"
 
 jobs:
